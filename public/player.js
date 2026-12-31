@@ -87,7 +87,7 @@ let editing = false;
 function ticket() {
   const late = game.phase !== LOBBY;
   return h('div.ticket', null,
-    h('h1', null, me.name),
+    h('h1', null, me.name, ' ', tag(me.num)),
     h('img.qr', { src: `/qr/${me.id}.svg`, alt: 'Il tuo codice QR' }),
     h('p', null, late ? 'La partita è già iniziata. Tieni il codice pronto per la prossima.' : 'Fai scansionare questo codice per ricevere le cartelle.'),
     cards.length
@@ -97,15 +97,18 @@ function ticket() {
 
 const rulesNow = () => rulesSheet({ ...game, active: PRIZES.map((_, i) => !!(game.active & (1 << i))) });
 
+// Nome e codice restano sempre in alto: due persone con lo stesso nome si distinguono da qui.
+const who = () => h('div.who', null, h('b', null, me.name), tag(me.num), infoButton(rulesNow));
+
 function top() {
   const d = game.drawn, last = d.at(-1);
   if (!last) return h('div.top', null, h('div', { style: 'flex:1' },
-    h('h2', null, game.phase === LOBBY ? `Ciao ${me.name}, si parte tra poco` : 'Si comincia!'),
-    h('p', null, `${plural(game.sold)} in gioco`)), infoButton(rulesNow));
+    h('h2', null, game.phase === LOBBY ? 'Si parte tra poco' : 'Si comincia!'),
+    h('p', null, `${plural(game.sold)} in gioco`)));
   const ball = h('div.ball', { cls: rolled !== d.length && fresh ? 'roll' : '', 'aria-live': 'polite' }, h('span', null, String(last)));
   rolled = d.length;
-  return h('div.top', null, ball, h('div.past', { 'aria-label': 'Numeri precedenti' }, d.slice(-4, -1).reverse().map((n) => h('span', null, String(n)))),
-    h('button.out-n', { onclick: () => outBoard(game.drawn) }, h('b', null, String(d.length)), d.length === 1 ? 'uscito' : 'usciti'), infoButton(rulesNow));
+  return h('div.top', null, ball, h('div.past', { 'aria-label': 'Numeri precedenti' }, d.slice(-5, -1).reverse().map((n) => h('span', null, String(n)))),
+    h('button.out-n', { onclick: () => outBoard(game.drawn) }, h('b', null, String(d.length)), d.length === 1 ? 'uscito' : 'usciti'));
 }
 
 function prizes() {
@@ -121,7 +124,7 @@ function news() {
   if (!w) return h('div.news', null, h('b', null, 'Partita in pausa'));
   const n = w.winners.length, shown = n > 3 ? 2 : n;
   return h('div.news', { role: 'status' }, h('b', null, `${PRIZES[w.prize]}!`), h('div', null,
-    w.winners.slice(0, shown).map((x) => h('div', null, `${mine(x) ? 'Hai vinto tu' : x.name}, cartella ${x.code}, ${euro(x.amount)}`)),
+    w.winners.slice(0, shown).map((x) => h('div', null, `${mine(x) ? 'Hai vinto tu' : `${x.name} #${x.num}`}, cartella ${x.code}, ${euro(x.amount)}`)),
     n > shown && h('div', null, `e altri ${n - shown}`)));
 }
 
@@ -193,15 +196,15 @@ function render() {
   refreshOut(game.drawn);
   const corner = infoButton(rulesNow);
   corner.classList.add('corner');
-  if (game.phase === ENDED && cards.length) return app.replaceChildren(summary(), corner);
+  if (game.phase === ENDED && cards.length) return app.replaceChildren(who(), summary());
   if (!play) return app.replaceChildren(ticket(), corner);
   const body = cardList(), foot = game.phase === PAUSED ? news() : bar();
   if (body.parentNode === app) {
     while (app.firstChild !== body) app.firstChild.remove();
     while (app.lastChild !== body) app.lastChild.remove();
-    body.before(top(), prizes());
+    body.before(who(), top(), prizes());
     body.after(foot);
-  } else app.replaceChildren(top(), prizes(), body, foot);
+  } else app.replaceChildren(who(), top(), prizes(), body, foot);
   fresh = 0;
 }
 

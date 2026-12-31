@@ -12,7 +12,7 @@ export function decode(buf) {
   const text = (n) => new TextDecoder().decode(b.subarray(i, (i += n)));
   const win = () => {
     const prize = b[i++], winners = [];
-    for (let n = b[i++]; n--;) winners.push({ code: code(), row: b[i++], amount: int(), name: text(b[i++]) });
+    for (let n = b[i++]; n--;) winners.push({ code: code(), row: b[i++], amount: int(), num: code(), name: text(b[i++]) });
     return { prize, winners };
   };
   const totals = () => ({ active: b[i++], sold: int(), price: int(), share: [...b.subarray(i, (i += 5))], amounts: [0, 0, 0, 0, 0].map(int) });
@@ -20,7 +20,7 @@ export function decode(buf) {
   if (op <= 90) return { op: 0, n: op };
   if (op === OP.YOU) {
     const token = [...b.subarray(i, (i += 16))].map((x) => x.toString(16).padStart(2, '0')).join('');
-    return { op, token, id: text(5), name: text(b.length - i) };
+    return { op, token, num: code(), id: text(5), name: text(b.length - i) };
   }
   if (op === OP.STATE) {
     const s = { op, phase: b[i++], gid: int(), ...totals() };

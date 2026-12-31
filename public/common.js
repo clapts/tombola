@@ -2,6 +2,7 @@ const PRIZES = ['Ambo', 'Terno', 'Quaterna', 'Cinquina', 'Tombola'];
 const LOBBY = 0, RUNNING = 1, PAUSED = 2, ENDED = 3;
 const $ = (s) => document.querySelector(s);
 const euro = (c) => (c / 100).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+const tag = (num) => h('i.num', null, `#${num}`);
 const plural = (n) => (n === 1 ? '1 cartella' : `${n} cartelle`);
 
 function h(tag, props, ...kids) {
@@ -64,7 +65,7 @@ const boardView = (drawn, props = () => ({})) => {
 
 const winsView = (wins, isMine = () => false) => h('ul.wins', null, wins.flatMap((w) => w.winners.map((x) =>
   h('li', { cls: isMine(x) ? 'mine' : '' }, h('b', null, PRIZES[w.prize]), h('span.name', null, x.name), h('em', null, euro(x.amount)),
-    h('small', null, `Cartella ${x.code}`)))));
+    h('small', null, `#${x.num}, cartella ${x.code}`)))));
 
 const infoButton = (onclick) => h('button.info', { onclick, 'aria-label': 'Regole della partita' }, h('span', null, '!'));
 
@@ -128,13 +129,17 @@ function connect({ open, message, alive }) {
   let ws, wait = 400, retry, lost, probe;
   const start = () => {
     clearTimeout(retry);
-    ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/ws');
+    ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/ws?v=' + BUILD);
     const me = ws;
     ws.binaryType = 'arraybuffer';
     ws.onopen = () => { wait = 400; clearTimeout(lost); lost = 0; $('.off')?.remove(); open(ws); };
     ws.onmessage = (e) => { clearTimeout(probe); probe = 0; message(e.data); };
-    ws.onclose = () => {
+    ws.onclose = (e) => {
       if (me !== ws) return;
+      // Il sito e' stato aggiornato: ricarica, una volta sola per versione.
+      if (e.code === 4000 && e.reason) try {
+        if (sessionStorage.getItem('build') !== e.reason) { sessionStorage.setItem('build', e.reason); return location.reload(); }
+      } catch {}
       lost ||= setTimeout(() => { if (!$('.off')) document.body.append(h('div.off', { role: 'status' }, 'Connessione persa, mi ricollego')); }, 1500);
       // Attesa con un po' di caso: se cade il server non tornano tutti insieme.
       retry = setTimeout(start, wait + Math.random() * wait);

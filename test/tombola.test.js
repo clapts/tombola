@@ -140,3 +140,23 @@ test('un salvataggio vecchio prende le nuove quote, quelle scelte a mano restano
   assert.deepEqual(save([5, 15, 20, 20, 40]), [5, 15, 20, 20, 40]);
   assert.deepEqual(save([10, 15, 20, 20, 35], 1), [10, 15, 20, 20, 35]);
 });
+
+test('ogni persona ha un codice suo di 4 cifre, diverso da ogni cartella', () => {
+  const g = new Game();
+  const ps = Array.from({ length: 300 }, () => g.addPlayer('K'));
+  ps.forEach((p, i) => g.setCards(p.id, i % 5));
+  g.newGame(true);
+  const all = ps.flatMap((p) => [p.num, ...p.cards.map((c) => c.code)]);
+  assert.equal(new Set(all).size, all.length);
+  assert.ok(all.every((c) => c >= 1000 && c <= 9999));
+});
+
+test('il codice resta dopo un riavvio e i giocatori gia salvati ne ricevono uno', () => {
+  const g = new Game(), a = g.addPlayer('A'), b = g.addPlayer('B');
+  const s = JSON.parse(JSON.stringify(g));
+  delete s.players[1].num;
+  const h = new Game(s);
+  assert.equal(h.players.get(a.id).num, a.num);
+  const n = h.players.get(b.id).num;
+  assert.ok(n >= 1000 && n <= 9999 && n !== a.num);
+});

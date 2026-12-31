@@ -17,7 +17,7 @@ const { values: a } = parseArgs({ options: {
   pausa: { type: 'string', default: '15' },
   resta: { type: 'boolean', default: false },
 } });
-const N = Number(a.giocatori), wsUrl = a.url.replace(/^http/, 'ws').replace(/\/$/, '') + '/ws';
+const N = Number(a.giocatori), wsUrl = a.url.replace(/^http/, 'ws').replace(/\/$/, '') + '/ws?v=demo';
 const NAMES = 'Giulia Marco Sofia Luca Chiara Matteo Nonna Pina Francesca Davide Elena Paolo Martina Simone Zio Gino Alice Andrea Sara Lorenzo Valentina Federico Anna Stefano Laura Riccardo Marta Nicola Silvia Tommaso Irene Pietro'
   .replace('Nonna Pina', 'Nonna_Pina').replace('Zio Gino', 'Zio_Gino').split(' ').map((n) => n.replace('_', ' '));
 const PRIZES = ['Ambo', 'Terno', 'Quaterna', 'Cinquina', 'Tombola'];

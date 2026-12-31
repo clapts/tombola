@@ -5,7 +5,7 @@ import { makeSeries, shuffle } from './cards.js';
 export const PRIZES = ['Ambo', 'Terno', 'Quaterna', 'Cinquina', 'Tombola'];
 export const LOBBY = 0, RUNNING = 1, PAUSED = 2, ENDED = 3;
 export const AUTO = 0, CLICK = 1, MANUAL = 2;
-export const MAX_CARDS = 12, MAX_PLAYERS = 1000;
+export const MAX_CARDS = 12, MAX_PLAYERS = 1000, MAX_SOLD = 6000;
 
 // Prezzo in centesimi, premi attivi e quote: ogni premio vale piu' del precedente.
 const rules = () => ({ price: 50, active: [true, true, true, true, true], share: [10, 15, 20, 25, 30] });
@@ -29,6 +29,7 @@ export class Game {
       // I salvataggi senza versione possono avere le vecchie quote predefinite.
       if (!saved.v && this.phase === LOBBY && String(this.config.share) === '10,15,20,20,35') this.config.share = rules().share;
       for (const p of saved.players) this.players.set(p.id, p);
+      for (const p of saved.players) p.num ??= this.#freeCode();
     }
     this.byToken = new Map([...this.players.values()].map((p) => [p.token, p]));
     this.rebuild();
@@ -43,13 +44,27 @@ export class Game {
 
   // --- giocatori ---
 
+  /** Codici di 4 cifre gia' presi. Persone e cartelle non ne hanno mai uno in comune. */
+  #usedCodes() {
+    const used = new Set();
+    for (const p of this.players.values()) { used.add(p.num); for (const c of p.cards) used.add(c.code); }
+    return used;
+  }
+
+  #freeCode(used = this.#usedCodes()) {
+    let code;
+    do code = randomInt(1000, 10000); while (used.has(code));
+    used.add(code);
+    return code;
+  }
+
   addPlayer(rawName) {
     const name = cleanName(rawName) || err('Scrivi il tuo nome');
     if (this.players.size >= MAX_PLAYERS) err('Troppi giocatori collegati');
     let id;
     do id = Array.from({ length: 5 }, () => ID_CHARS[randomInt(ID_CHARS.length)]).join('');
     while (this.players.has(id));
-    const p = { id, token: randomBytes(16).toString('hex'), name, cards: [], spare: [] };
+    const p = { id, num: this.#freeCode(), token: randomBytes(16).toString('hex'), name, cards: [], spare: [] };
     this.players.set(id, p);
     this.byToken.set(p.token, p);
     return p;
@@ -69,23 +84,20 @@ export class Game {
     if (this.phase !== LOBBY) err('La partita è già iniziata: le cartelle si danno nella prossima');
     const p = this.players.get(id) || err('Giocatore non trovato');
     if (!Number.isInteger(n) || n < 0 || n > MAX_CARDS) err(`Da 0 a ${MAX_CARDS} cartelle`);
+    if (this.sold - p.cards.length + n > MAX_SOLD) err('Troppe cartelle in questa partita');
     this.#deal(p, n);
     this.rebuild();
     return p;
   }
 
   #deal(p, n) {
-    const used = new Set();
-    for (const q of this.players.values()) for (const c of q.cards) used.add(c.code);
+    const used = this.#usedCodes();
     p.cards.length = Math.min(p.cards.length, n);
     while (p.cards.length < n) {
       // Finche' si puo' le cartelle di una persona vengono dalla stessa serie,
       // quindi non hanno numeri in comune.
       if (!p.spare.length) p.spare = shuffle(makeSeries());
-      let code;
-      do code = randomInt(1000, 10000); while (used.has(code));
-      used.add(code);
-      p.cards.push({ code, n: p.spare.pop() });
+      p.cards.push({ code: this.#freeCode(used), n: p.spare.pop() });
     }
   }
 
@@ -247,7 +259,7 @@ export class Game {
     this.wins.push({
       prize,
       winners: rows.map(({ t, row }) => ({
-        id: t.p.id, name: t.p.name, code: t.card.code, row, card: t.card.n,
+        id: t.p.id, num: t.p.num, name: t.p.name, code: t.card.code, row, card: t.card.n,
         amount: each + (rest-- > 0 ? 1 : 0),
       })),
     });

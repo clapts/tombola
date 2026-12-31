@@ -22,6 +22,7 @@ button:disabled{opacity:.45;cursor:default}
 b,strong,h1,h2,h3{font-weight:800}
 h1{font-size:40px;line-height:1.02;text-wrap:balance}
 h2{font-size:25px;line-height:1.12;text-wrap:balance}
+.num{font-style:normal;font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
 [hidden]{display:none!important}
 .go{display:block;width:100%;min-height:58px;padding:12px 20px;font-weight:800;font-size:21px;line-height:1.15;
   background:var(--pallina);color:var(--inchiostro);box-shadow:0 4px 0 #cf9a06}

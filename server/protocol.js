@@ -6,7 +6,7 @@ const code = (c) => [c >> 8, c & 255];
 const text = (s) => { const b = Buffer.from(s); return [b.length, ...b]; };
 const win = (w) => {
   const list = w.winners.slice(0, 200);
-  return [w.prize, list.length, ...list.flatMap((x) => [...code(x.code), x.row, ...int(x.amount), ...text(x.name)])];
+  return [w.prize, list.length, ...list.flatMap((x) => [...code(x.code), x.row, ...int(x.amount), ...code(x.num), ...text(x.name)])];
 };
 const totals = (g) => [
   g.config.active.reduce((m, on, i) => m | (on << i), 0),
@@ -17,7 +17,7 @@ export const encode = {
   number: (n) => Buffer.from([n]),
   pong: () => Buffer.from([OP.PONG]),
   gone: () => Buffer.from([OP.GONE]),
-  you: (p) => Buffer.concat([Buffer.from([OP.YOU]), Buffer.from(p.token, 'hex'), Buffer.from(p.id + p.name)]),
+  you: (p) => Buffer.concat([Buffer.from([OP.YOU]), Buffer.from(p.token, 'hex'), Buffer.from(code(p.num)), Buffer.from(p.id + p.name)]),
   state: (g) => Buffer.from([OP.STATE, g.phase, ...int(g.gid), ...totals(g), g.drawn.length, ...g.drawn, g.wins.length, ...g.wins.flatMap(win)]),
   cards: (p) => Buffer.from([OP.CARDS, ...p.cards.flatMap((c) => [...code(c.code), ...c.n])]),
   win: (w) => Buffer.from([OP.WIN, ...win(w)]),

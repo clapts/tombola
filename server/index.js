@@ -4,12 +4,13 @@ import { WebSocketServer } from 'ws';
 import { Game, GameError, cleanName, AUTO, LOBBY, RUNNING } from './game.js';
 import { encode } from './protocol.js';
 import { Store } from './store.js';
-import { handler } from './web.js';
+import { BUILD, handler } from './web.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const CODE = (process.env.MASTER_CODE || '').trim();
 const store = new Store(process.env.DATA_DIR || './data');
 const game = new Game(store.load());
+store.save(game); // i codici assegnati al caricamento vanno fissati subito
 
 const phones = new Map(); // id giocatore -> Set di connessioni (puo' avere piu' schede aperte)
 const masters = new Set();
@@ -30,7 +31,7 @@ const toMasters = (obj) => {
   for (const ws of masters) send(ws, s);
 };
 
-const row = (p) => [p.id, p.name, p.cards.length, phones.has(p.id) ? 1 : 0];
+const row = (p) => [p.id, p.name, p.cards.length, phones.has(p.id) ? 1 : 0, p.num];
 const summary = () => ({
   gid: game.gid, phase: game.phase, over: game.over, config: game.config, standard: game.standard,
   sold: game.sold, amounts: game.amounts(), drawn: game.drawn, wins: game.wins, saved: store.ok,
@@ -176,7 +177,10 @@ const http = createServer(handler((id) => game.players.has(id), () => ({
 })));
 const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: 2048, perMessageDeflate: false });
 
-wss.on('connection', (ws) => {
+wss.on('connection', (ws, req) => {
+  // Pagina di una versione precedente: si chiude con 4000 e la pagina si ricarica da sola.
+  const v = new URLSearchParams(req.url.split('?')[1]).get('v');
+  if (v !== BUILD && v !== 'demo') return ws.close(4000, BUILD);
   ws.alive = true;
   ws.on('pong', () => { ws.alive = true; });
   ws.on('error', () => {});

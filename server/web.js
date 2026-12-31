@@ -10,6 +10,11 @@ const root = (p) => readFileSync(fileURLToPath(new URL('../' + p, import.meta.ur
 const pub = (f) => root('public/' + f).toString();
 const script = (...files) => files.map(pub).join('\n').replace(/^import .*$/gm, '').replace(/^export /gm, '');
 
+// Impronta delle pagine: un telefono con una pagina vecchia non capirebbe i messaggi nuovi.
+export const BUILD = createHash('sha1')
+  .update(['proto.js', 'common.js', 'player.js', 'master.js', 'common.css', 'player.css', 'master.css', 'player.html', 'master.html'].map(pub).join('\0'))
+  .digest('hex').slice(0, 8);
+
 function asset(body, type, cache, compress = true) {
   body = Buffer.from(body);
   return {
@@ -22,7 +27,7 @@ function asset(body, type, cache, compress = true) {
 const page = (name, ...js) => asset(
   pub(name + '.html')
     .replace('/*css*/', () => pub('common.css') + pub(name + '.css'))
-    .replace('/*js*/', () => script(...js)),
+    .replace('/*js*/', () => `const BUILD = '${BUILD}';\n` + script(...js)),
   'text/html; charset=utf-8', 'no-cache');
 
 const FOREVER = 'public, max-age=31536000, immutable';

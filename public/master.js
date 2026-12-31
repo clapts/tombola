@@ -68,8 +68,8 @@ function lobby() {
     CUT,
     ...(tab === 'regole' ? rules() : [
       list.length
-        ? h('ul.people', null, list.map(([id, name, n, on]) => h('li', null,
-          h('button', { cls: n ? '' : 'wait', onclick: () => sell(id) }, h('span', null, name), !on && h('small', null, 'scollegato'), h('b', null, n ? plural(n) : 'Dai cartelle')))))
+        ? h('ul.people', null, list.map(([id, name, n, on, num]) => h('li', null,
+          h('button', { cls: n ? '' : 'wait', onclick: () => sell(id) }, h('span', null, name, ' ', tag(num)), !on && h('small', null, 'scollegato'), h('b', null, n ? plural(n) : 'Dai cartelle')))))
         : h('p.hint', null, `Chi apre ${location.host} e scrive il nome appare qui.`),
     ]),
     CUT,
@@ -119,10 +119,10 @@ function modes() {
 function sell(id) {
   const p = people.get(id);
   if (!p) return toast('Questo QR non è di un giocatore collegato', true);
-  const [, name, was] = p;
+  const [, name, was, , num] = p;
   if (g.phase !== LOBBY) return toast('Partita in corso: le cartelle si danno nella prossima', true);
   let n = was || 1;
-  const go = h('button.go', { onclick() { cmd('cards', { id, n, was }); closeSheet(); toast(`${name}: ${n ? plural(n) : 'nessuna cartella'}`); } });
+  const go = h('button.go', { onclick() { cmd('cards', { id, n, was }); closeSheet(); toast(`${name} #${num}: ${n ? plural(n) : 'nessuna cartella'}`); } });
   const grid = h('div.many');
   const draw = () => {
     grid.replaceChildren(...Array.from({ length: 12 }, (_, i) =>
@@ -131,7 +131,7 @@ function sell(id) {
     go.disabled = n === was;
   };
   draw();
-  sheet(h('h1', null, name), h('p', null, was ? `Adesso ha ${plural(was)}. Quante in tutto?` : 'Quante cartelle vuole?'), grid, go,
+  sheet(h('h1', null, name, ' ', tag(num)), h('p', null, was ? `Adesso ha ${plural(was)}. Quante in tutto?` : 'Quante cartelle vuole?'), grid, go,
     was ? h('button.plain', { onclick() { cmd('cards', { id, n: 0, was }); closeSheet(); } }, 'Togli tutte le cartelle')
       : h('button.plain', { onclick() { cmd('remove', { id }); closeSheet(); } }, 'Rimuovi giocatore'));
 }
@@ -217,7 +217,7 @@ function playing() {
     h('div.money', null, PRIZES.map((t, k) => active[k] && h('div', { cls: won.has(k) ? 'done' : k === next ? 'next' : '' }, t, h('b', null, euro(g.amounts[k]))))),
     CUT,
     paused && w && h('div.winner', null, h('h1', null, `${PRIZES[w.prize]}!`),
-      w.winners.map((x) => [h('p', null, `${x.name}, cartella ${x.code}, ${euro(x.amount)}`),
+      w.winners.map((x) => [h('p', null, `${x.name} #${x.num}, cartella ${x.code}, ${euro(x.amount)}`),
         w.winners.length < 5 && cardView({ code: x.code, n: x.card }, { marked: (n) => d.includes(n), wonRows: x.row === 3 ? [0, 1, 2] : [x.row] })])),
     boardView(d, (n) => (picking && !d.includes(n) ? { cls: n === pick ? 'pick' : '', onclick() { pick = pick === n ? 0 : n; render(); } } : {})),
     mode === MANUAL && last && h('button.plain', { onclick: () => cmd('undo', { i }) }, `Annulla il ${last}`),
