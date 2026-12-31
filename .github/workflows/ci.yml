@@ -13,10 +13,10 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: docker build -t tombola .
-      - run: docker run -d --name t -p 3000:3000 -e MASTER_CODE=000000 -v dati:/data tombola
+      - run: docker run -d --name gioco -p 3000:3000 -e MASTER_CODE=000000 -v dati:/data tombola
       - run: timeout 60 sh -c 'until curl -fs localhost:3000/healthz; do sleep 1; done'
       - run: MASTER_CODE=000000 npm run demo -- --pausa 2
       - name: Il salvataggio su /data funziona da utente non root
-        run: curl -fs localhost:3000/healthz | grep '"salvataggio":true' && docker exec t ls -l /data/partita.json
+        run: curl -fs localhost:3000/healthz | grep '"salvataggio":true' && docker exec gioco ls -l /data/partita.json
       - if: failure()
-        run: docker logs t
+        run: docker logs gioco
