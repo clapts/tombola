@@ -1,0 +1,68 @@
+#app{padding:calc(12px + var(--alto)) 14px 0;gap:12px}
+.scroll{display:flex;flex-direction:column;gap:14px;border-radius:14px;padding-bottom:12px}
+.scroll>*{flex:none}
+.login{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.login .field{letter-spacing:.35em;text-align:center;font-size:32px}
+.login .field::placeholder{letter-spacing:.35em}
+
+.stats{display:flex;gap:24px;padding-right:7px}
+.stats .info{margin-left:auto}
+.stats div{font-size:15px;line-height:1.2}
+.stats b{display:block;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.tabs,.seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--panno-scuro)}
+.tabs button,.seg button{flex:1;min-height:46px;padding:6px;border-radius:12px;font-weight:800;line-height:1.1}
+.tabs [aria-pressed=true],.seg [aria-pressed=true]{background:#fff;color:var(--inchiostro)}
+.hint{opacity:.9;font-size:16px}
+
+.people{list-style:none;padding:0;display:grid;gap:2px;border-radius:14px;overflow:hidden}
+.people button{width:100%;min-height:56px;padding:8px 14px;border-radius:0;background:var(--panno-scuro);display:flex;align-items:center;gap:12px;text-align:left}
+.people .wait{background:#fff;color:var(--inchiostro)}
+.people span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:800;font-size:19px}
+.people small{font-size:15px}
+.people b{font-size:19px}
+
+.rule{display:flex;align-items:center;gap:12px;min-height:56px}
+.rule+.rule{border-top:2px solid var(--panno-chiaro)}
+.rule>span{flex:1;min-width:0}
+.rule small{display:block;font-size:15px;opacity:.9;font-variant-numeric:tabular-nums}
+.rule.no>span{opacity:.55}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:44px;height:44px;font:800 25px/1 system-ui,sans-serif;background:var(--panno-chiaro)}
+.step output{min-width:66px;text-align:center;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+.check{flex:none;height:44px;display:grid;place-items:center}
+
+.dock{padding:0 0 calc(14px + var(--basso));display:flex;gap:10px}
+.dock .go{flex:1.6}.dock .plain{flex:1;min-height:58px}
+
+.now{display:flex;align-items:center;gap:10px;padding-right:7px;min-height:104px;overflow:hidden}
+.now .ball{--d:104px}
+.now h1{flex:1}
+.now .past{display:flex;gap:6px;flex:1;min-width:0;font-weight:800;font-size:21px}
+.now .past span{flex:0 1 48px;aspect-ratio:1;border-radius:50%;background:var(--panno-scuro);display:grid;place-items:center}
+.money{display:flex;gap:2px;border-radius:12px;overflow:hidden;text-align:center;font-size:14px;line-height:1.2}
+.money div{flex:1 1 0;min-width:0;padding:6px 2px;background:var(--panno-scuro)}
+.money b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.money .next{background:#fff;color:var(--inchiostro)}.money .done{color:#8fbcad}.money .done b{text-decoration:line-through}
+
+.winner{background:var(--pallina);color:var(--inchiostro);border-radius:18px;padding:16px 12px 12px;display:grid;gap:10px}
+.winner h1{font-size:46px;padding:0 6px}
+.winner p{font-size:20px;font-weight:800;padding:0 6px}
+.winner .card{--cell:36px;--num:19px}
+
+.many{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.many button{min-height:64px;font-size:27px;font-weight:800;background:var(--panno-chiaro)}
+.many [aria-pressed=true]{background:#fff;color:var(--inchiostro)}
+
+.scan{position:fixed;inset:0;z-index:15;background:#000;display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+  padding:calc(24px + var(--alto)) 16px calc(20px + var(--basso));text-align:center}
+.scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scan>:not(video){position:relative}
+.scan h2{background:var(--panno);padding:10px 18px;border-radius:14px}
+.scan .frame{width:min(68vw,280px);aspect-ratio:1;border:5px solid var(--pallina);border-radius:28px}
+.scan .plain{width:100%;max-width:420px;min-height:58px}
+
+@media (max-height:640px){
+  #app{gap:8px}.stats b{font-size:27px}.now{min-height:66px}.now .ball{--d:66px}.now .past span{flex-basis:40px;font-size:18px}
+  .dock .go,.dock .plain{min-height:50px}.people button{min-height:50px}.many button{min-height:50px}.sheet{gap:11px;padding-top:16px}
+}
+@media (orientation:landscape) and (max-height:520px){#app{max-width:760px}.scan .frame{width:46vh}}

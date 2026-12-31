@@ -1,0 +1,20 @@
+{
+  "name": "tombola",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "node --test",
+    "demo": "node --env-file-if-exists=.env scripts/demo.js"
+  },
+  "dependencies": {
+    "@fontsource/sansita": "^6.0.2",
+    "jsqr": "^1.4.0",
+    "qrcode-generator": "^2.0.4",
+    "ws": "^8.23.4"
+  }
+}
