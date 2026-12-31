@@ -33,7 +33,7 @@ function cross(n, fresh) {
 }
 
 /** Disegna una cartella: 15 numeri, 5 per riga; la colonna si ricava dalla decina. */
-function cardView(card, { marked = () => false, fresh, tags = [], wonRows = [], onTap } = {}) {
+function cardView(card, { marked = () => false, fresh, tags = [], wonRows = [], onTap, tint = card.code } = {}) {
   const grid = h('div.grid');
   for (let r = 0; r < 3; r++) {
     const cells = Array(9).fill(0);
@@ -50,7 +50,7 @@ function cardView(card, { marked = () => false, fresh, tags = [], wonRows = [], 
       grid.append(el);
     }
   }
-  return h('section.card', { cls: 'c' + (card.code % 6), 'aria-label': `Cartella ${card.code}` },
+  return h('section.card', { cls: 'c' + (tint % 6), 'aria-label': `Cartella ${card.code}` },
     h('header', null, 'Cartella ', h('b', null, String(card.code)), h('div.tags', null, tags.map((t) => h('span', null, t)))), grid);
 }
 

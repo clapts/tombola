@@ -141,7 +141,7 @@ function cardList() {
   if (drawnFor !== cards) {
     drawnFor = cards;
     list = h('div.cards.scroll', { cls: cards.length === 1 ? 'few one' : cards.length === 2 ? 'few two' : '' },
-      cards.map((c) => cardView(c, { onTap: (n) => toggle(c, n) })));
+      cards.map((c, i) => cardView(c, { tint: cards[0].code + i, onTap: (n) => toggle(c, n) })));
   }
   const a = isAuto(), out = new Set(game.drawn);
   cards.forEach((c, i) => {

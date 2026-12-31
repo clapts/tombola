@@ -31,7 +31,7 @@
 .cards .grid>*{--num:min(6.4vw,26px)}
 .cards.few .card{flex:1 0 auto}
 .cards.few .grid>*{--num:clamp(20px,6.5vw,36px);min-height:30px}
-.cards.few{justify-content:center}
+.cards.few{justify-content:safe center}
 .cards.one .card{flex-grow:0;height:min(100%,370px)}
 .cards.few .card header{min-height:30px}
 
