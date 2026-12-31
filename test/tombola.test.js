@@ -120,3 +120,23 @@ test('nuova partita: stesse quantita ma cartelle e codici nuovi', () => {
   g.newGame(false);
   assert.equal(p.cards.length, 0);
 });
+
+test('valori predefiniti: ogni premio vale piu del precedente e il reset li riporta', () => {
+  const g = new Game(); g.setCards(g.addPlayer('x').id, 10);
+  assert.ok(g.standard);
+  assert.deepEqual(g.amounts(), [50, 75, 100, 125, 150]);
+  g.configure({ price: 100, active: [false, true, true, true, true], share: [0, 5, 5, 5, 85], mode: 0, secs: 9 });
+  assert.ok(!g.standard);
+  g.resetRules();
+  assert.ok(g.standard);
+  assert.deepEqual([g.config.mode, g.config.secs], [0, 9], 'il tipo di estrazione non cambia');
+  g.start();
+  assert.throws(() => g.resetRules(), /prima di iniziare/);
+});
+
+test('un salvataggio vecchio prende le nuove quote, quelle scelte a mano restano', () => {
+  const save = (share, v) => { const s = JSON.parse(JSON.stringify(new Game())); s.config.share = share; s.v = v; return new Game(s).config.share; };
+  assert.deepEqual(save([10, 15, 20, 20, 35]), [10, 15, 20, 25, 30]);
+  assert.deepEqual(save([5, 15, 20, 20, 40]), [5, 15, 20, 20, 40]);
+  assert.deepEqual(save([10, 15, 20, 20, 35], 1), [10, 15, 20, 20, 35]);
+});

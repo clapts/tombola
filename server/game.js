@@ -7,6 +7,9 @@ export const LOBBY = 0, RUNNING = 1, PAUSED = 2, ENDED = 3;
 export const AUTO = 0, CLICK = 1, MANUAL = 2;
 export const MAX_CARDS = 12, MAX_PLAYERS = 1000;
 
+// Prezzo in centesimi, premi attivi e quote: ogni premio vale piu' del precedente.
+const rules = () => ({ price: 50, active: [true, true, true, true, true], share: [10, 15, 20, 25, 30] });
+
 const ID_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const err = (m) => { throw new GameError(m); };
 export class GameError extends Error {}
@@ -19,16 +22,12 @@ export class Game {
     this.gid = 1;
     this.phase = LOBBY;
     this.players = new Map();
-    this.config = {
-      price: 50,
-      active: [true, true, true, true, true],
-      share: [10, 15, 20, 20, 35],
-      mode: CLICK,
-      secs: 6,
-    };
+    this.config = { ...rules(), mode: CLICK, secs: 6 };
     this.drawn = [];
     if (saved) {
       Object.assign(this, { gid: saved.gid, phase: saved.phase, config: saved.config, drawn: saved.drawn });
+      // I salvataggi senza versione possono avere le vecchie quote predefinite.
+      if (!saved.v && this.phase === LOBBY && String(this.config.share) === '10,15,20,20,35') this.config.share = rules().share;
       for (const p of saved.players) this.players.set(p.id, p);
     }
     this.byToken = new Map([...this.players.values()].map((p) => [p.token, p]));
@@ -39,7 +38,7 @@ export class Game {
 
   toJSON() {
     const { gid, phase, config, drawn } = this;
-    return { gid, phase, config, drawn, players: [...this.players.values()] };
+    return { v: 1, gid, phase, config, drawn, players: [...this.players.values()] };
   }
 
   // --- giocatori ---
@@ -115,8 +114,7 @@ export class Game {
     const cur = this.config;
     if ([AUTO, CLICK, MANUAL].includes(c.mode)) cur.mode = c.mode;
     if (Number.isInteger(c.secs)) cur.secs = Math.min(30, Math.max(2, c.secs));
-    const rules = 'price' in c || 'active' in c || 'share' in c;
-    if (!rules) return;
+    if (!('price' in c || 'active' in c || 'share' in c)) return;
     if (this.phase !== LOBBY) err('Le regole si cambiano prima di iniziare');
     if (Number.isInteger(c.price)) cur.price = Math.min(10000, Math.max(0, c.price));
     if (Array.isArray(c.active) && c.active.length === 5) {
@@ -125,6 +123,16 @@ export class Game {
     }
     if (Array.isArray(c.share) && c.share.length === 5 && c.share.every((s) => Number.isInteger(s) && s >= 0 && s <= 100))
       cur.share = [...c.share];
+  }
+
+  /** Prezzo, premi attivi e quote sono quelli predefiniti? */
+  get standard() {
+    return Object.entries(rules()).every(([k, v]) => String(this.config[k]) === String(v));
+  }
+
+  resetRules() {
+    if (this.phase !== LOBBY) err('Le regole si cambiano prima di iniziare');
+    Object.assign(this.config, rules());
   }
 
   start() {

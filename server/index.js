@@ -32,7 +32,7 @@ const toMasters = (obj) => {
 
 const row = (p) => [p.id, p.name, p.cards.length, phones.has(p.id) ? 1 : 0];
 const summary = () => ({
-  gid: game.gid, phase: game.phase, over: game.over, config: game.config,
+  gid: game.gid, phase: game.phase, over: game.over, config: game.config, standard: game.standard,
   sold: game.sold, amounts: game.amounts(), drawn: game.drawn, wins: game.wins, saved: store.ok,
 });
 const pushGame = () => toMasters({ t: 'g', g: summary() });
@@ -84,6 +84,7 @@ const commands = {
     toMasters({ t: 'pot', sold: game.sold, amounts: game.amounts() });
   },
   config(m) { game.configure(m); pushTotals(); pushGame(); },
+  defaults() { game.resetRules(); pushTotals(); pushGame(); },
   start() { game.start(); toPhones(encode.state(game)); pushGame(); },
   // "i" e' quanti numeri vedeva chi ha premuto: un doppio tocco, o due master insieme, valgono uno.
   draw({ i }) { if (i === game.drawn.length) drawNumber(); },

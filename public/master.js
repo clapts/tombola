@@ -100,6 +100,7 @@ function rules() {
           () => conf({ share: share.map((v, k) => (k === i ? Math.max(0, v - 5) : v)) }),
           () => conf({ share: share.map((v, k) => (k === i ? Math.min(100, v + 5) : v)) }), name)))),
     sum !== 100 && h('p.hint', null, `Le percentuali fanno ${sum}%. Il montepremi viene comunque diviso tutto, in proporzione.`),
+    h('button.plain', { disabled: g.standard, onclick() { cmd('defaults'); toast('Prezzo, premi e percentuali predefiniti'); } }, 'Torna ai valori predefiniti'),
     h('h2', null, 'Estrazione'), ...modes(),
   ];
 }

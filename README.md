@@ -36,6 +36,7 @@ npm start
 - Cartelle a serie di 6 che coprono i numeri da 1 a 90: 3 righe da 5 numeri, da 1 a 3 numeri per colonna. Ogni serie valida ha la stessa probabilità. Cartelle ed estrazioni usano `crypto.randomInt`.
 - Ogni premio esce una volta sola. Se più righe lo completano con lo stesso numero, si divide.
 - Una riga che ha vinto non può vincere altri premi di riga. La tombola vale sempre.
+- Quote predefinite: ambo 10%, terno 15%, quaterna 20%, cinquina 25%, tombola 30%. Si cambiano prima di ogni partita.
 - Le quote dei premi spenti vanno agli altri in proporzione. I premi rimasti senza vincitore si sommano alla tombola.
 - La partita si ferma a ogni vincita finché il master non preme Riprendi.
 
