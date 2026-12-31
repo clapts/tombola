@@ -140,7 +140,7 @@ function askStart() {
   const without = [...people.values()].filter((p) => !p[2]).length;
   sheet(h('h1', null, 'Si parte?'),
     h('p', null, `${plural(g.sold)}, montepremi ${euro(g.sold * g.config.price)}. Dopo l'inizio non si danno più cartelle.`),
-    h('div.money', null, PRIZES.map((t, i) => g.config.active[i] && h('div', null, t, h('b', null, euro(g.amounts[i]))))),
+    h('div.prizes', null, PRIZES.map((t, i) => g.config.active[i] && h('div', null, t, h('b', null, euro(g.amounts[i]))))),
     without > 0 && h('p', null, without === 1 ? 'Un giocatore è ancora senza cartelle.' : `${without} giocatori sono ancora senza cartelle.`),
     h('button.go', { onclick() { cmd('start'); closeSheet(); toTop(); } }, 'Inizia la partita'),
     h('button.plain', { onclick: closeSheet }, 'Aspetta'));
@@ -209,14 +209,14 @@ function playing() {
   rolled = d.length;
   const i = d.length;
   return [
-    h('div.now', null,
-      last ? h('div.ball', { cls: roll ? 'roll' : '' }, h('span', null, String(last))) : h('h1', null, picking ? 'Tocca il primo numero' : 'Pronti a estrarre'),
-      last && h('div.past', null, d.slice(-4, -1).reverse().map((n) => h('span', null, String(n)))),
+    h('div.draw', null,
+      last ? ballView(d, d.length - 1, roll ? 'roll' : '') : h('h1', null, picking ? 'Tocca il primo numero' : 'Pronti a estrarre'),
+      last && pastView(d, 3),
       last && h('button.out-n', { onclick: () => outBoard(g.drawn) }, h('b', null, String(d.length)), d.length === 1 ? 'uscito' : 'usciti'),
       infoButton(rulesNow)),
-    h('div.money', null, PRIZES.map((t, k) => active[k] && h('div', { cls: won.has(k) ? 'done' : k === next ? 'next' : '' }, t, h('b', null, euro(g.amounts[k]))))),
+    h('div.prizes', null, PRIZES.map((t, k) => active[k] && h('div', { cls: won.has(k) ? 'done' : k === next ? 'now' : '' }, t, h('b', null, euro(g.amounts[k]))))),
     CUT,
-    paused && w && h('div.winner', null, h('h1', null, `${PRIZES[w.prize]}!`),
+    paused && w && h('div.winner.strappo', null, h('h1', null, `${PRIZES[w.prize]}!`),
       w.winners.map((x) => [h('p', null, `${x.name} #${x.num}, cartella ${x.code}, ${euro(x.amount)}`),
         w.winners.length < 5 && cardView({ code: x.code, n: x.card }, { marked: (n) => d.includes(n), wonRows: x.row === 3 ? [0, 1, 2] : [x.row] })])),
     boardView(d, (n) => (picking && !d.includes(n) ? { cls: n === pick ? 'pick' : '', onclick() { pick = pick === n ? 0 : n; render(); } } : {})),

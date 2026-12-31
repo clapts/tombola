@@ -87,8 +87,8 @@ let editing = false;
 function ticket() {
   const late = game.phase !== LOBBY;
   return h('div.ticket', null,
-    h('h1', null, me.name, ' ', tag(me.num)),
-    h('img.qr', { src: `/qr/${me.id}.svg`, alt: 'Il tuo codice QR' }),
+    h('div.pass.strappo', null, h('h1', null, h('b', null, me.name), tag(me.num)),
+      h('img.qr', { src: `/qr/${me.id}.svg`, alt: 'Il tuo codice QR' })),
     h('p', null, late ? 'La partita è già iniziata. Tieni il codice pronto per la prossima.' : 'Fai scansionare questo codice per ricevere le cartelle.'),
     cards.length
       ? h('button.go', { onclick() { showQr = false; render(); } }, 'Torna alle cartelle')
@@ -105,9 +105,10 @@ function top() {
   if (!last) return h('div.top', null, h('div', { style: 'flex:1' },
     h('h2', null, game.phase === LOBBY ? 'Si parte tra poco' : 'Si comincia!'),
     h('p', null, `${plural(game.sold)} in gioco`)));
-  const ball = h('div.ball', { cls: rolled !== d.length && fresh ? 'roll' : '', 'aria-live': 'polite' }, h('span', null, String(last)));
+  const ball = ballView(d, d.length - 1, rolled !== d.length && fresh ? 'roll' : '');
+  ball.setAttribute('aria-live', 'polite');
   rolled = d.length;
-  return h('div.top', null, ball, h('div.past', { 'aria-label': 'Numeri precedenti' }, d.slice(-5, -1).reverse().map((n) => h('span', null, String(n)))),
+  return h('div.top', null, ball, pastView(d, 4),
     h('button.out-n', { onclick: () => outBoard(game.drawn) }, h('b', null, String(d.length)), d.length === 1 ? 'uscito' : 'usciti'));
 }
 
@@ -121,9 +122,9 @@ function prizes() {
 // Durante la pausa l'annuncio prende il posto dei tasti: cosi' le cartelle non si spostano.
 function news() {
   const w = game.wins.at(-1);
-  if (!w) return h('div.news', null, h('b', null, 'Partita in pausa'));
+  if (!w) return h('div.news.strappo', null, h('b', null, 'Partita in pausa'));
   const n = w.winners.length, shown = n > 3 ? 2 : n;
-  return h('div.news', { role: 'status' }, h('b', null, `${PRIZES[w.prize]}!`), h('div', null,
+  return h('div.news.strappo', { role: 'status' }, h('b', null, `${PRIZES[w.prize]}!`), h('div', null,
     w.winners.slice(0, shown).map((x) => h('div', null, `${mine(x) ? 'Hai vinto tu' : `${x.name} #${x.num}`}, cartella ${x.code}, ${euro(x.amount)}`)),
     n > shown && h('div', null, `e altri ${n - shown}`)));
 }
@@ -143,7 +144,7 @@ let list = null, drawnFor = null;
 function cardList() {
   if (drawnFor !== cards) {
     drawnFor = cards;
-    list = h('div.cards.scroll', { cls: cards.length === 1 ? 'few one' : cards.length === 2 ? 'few two' : '' },
+    list = h('div.cards.scroll', { cls: cards.length > 2 ? 'many' : '' },
       cards.map((c, i) => cardView(c, { tint: cards[0].code + i, onTap: (n) => toggle(c, n) })));
   }
   const a = isAuto(), out = new Set(game.drawn);
@@ -222,7 +223,7 @@ function celebrate() {
     h('h1', null, `${PRIZES[w.prize]}!`),
     h('div.sum', null, euro(won.reduce((s, x) => s + x.amount, 0))),
     w.winners.length > 1 && h('p', null, `Premio diviso in ${w.winners.length}`),
-    won.slice(0, 2).map((x) => cardView(cards.find((c) => c.code === x.code), { marked: (n) => out.has(n), wonRows: x.row === 3 ? [0, 1, 2] : [x.row] })),
+    won.slice(0, 2).map((x) => cardView(cards.find((c) => c.code === x.code), { tint: cards[0].code + cards.findIndex((c) => c.code === x.code), marked: (n) => out.has(n), wonRows: x.row === 3 ? [0, 1, 2] : [x.row] })),
     h('button.go', { onclick: close }, 'Torna al gioco'));
   document.body.append(party);
   buzz([120, 60, 120, 60, 300]);

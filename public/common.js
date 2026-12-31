@@ -55,11 +55,16 @@ function cardView(card, { marked = () => false, fresh, tags = [], wonRows = [], 
     h('header', null, 'Cartella ', h('b', null, String(card.code)), h('div.tags', null, tags.map((t) => h('span', null, t)))), grid);
 }
 
+// i = posizione nell'estrazione: due numeri di fila non hanno mai lo stesso colore.
+const hue = (i) => 'b' + (i % 7);
+const ballView = (d, i, cls = '') => h('div.ball', { cls: `${hue(i)} ${cls}` }, h('span', null, String(d[i])));
+const pastView = (d, n) => h('div.past', { 'aria-label': 'Numeri precedenti' }, d.map((_, i) => i).slice(-n - 1, -1).reverse().map((i) => ballView(d, i)));
+
 const boardView = (drawn, props = () => ({})) => {
-  const out = new Set(drawn), last = drawn.at(-1);
+  const out = new Map(drawn.map((n, i) => [n, i])), last = drawn.at(-1);
   return h('div.board', null, Array.from({ length: 90 }, (_, i) => {
     const n = i + 1, p = props(n);
-    return h(p.onclick ? 'button' : 'span', { ...p, cls: `${out.has(n) ? 'out' : ''} ${n === last ? 'last' : ''} ${p.cls || ''}` }, String(n));
+    return h(p.onclick ? 'button' : 'span', { ...p, cls: `${out.has(n) ? 'out ' + hue(out.get(n)) : ''} ${n === last ? 'last' : ''} ${p.cls || ''}` }, String(n));
   }));
 };
 

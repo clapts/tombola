@@ -1,81 +1,79 @@
 #app{padding:calc(10px + var(--alto)) 12px calc(10px + var(--basso));gap:10px}
 
-.hello h1,.ticket h1{padding:0 36px 0 0}.ticket h1{padding-left:36px}.ticket .num{display:block}
+.hello h1{padding-right:36px}
 .hello{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:safe center;gap:18px;padding:0 8px;overflow-y:auto}
 .hello>*{flex:none}
 .hello>.wins{flex:0 1 auto;overflow-y:auto;min-height:120px;align-content:start}
 .hello .fan{position:relative;height:150px;margin-bottom:6px}
-.hello .fan .card{position:absolute;width:250px;left:50%;top:14px;--cell:30px;--num:17px;pointer-events:none}
+.hello .fan .card{position:absolute;width:250px;left:50%;top:14px;--cell:27px;--num:16px;--g:2px;pointer-events:none}
 .hello .fan .card:first-child{transform:translateX(-58%) rotate(-7deg)}
 .hello .fan .card:last-child{transform:translateX(-42%) rotate(5deg)}
 
 .ticket{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
-.ticket .qr{width:min(76vw,300px,46vh);aspect-ratio:1;background:#fff;border-radius:20px;overflow:hidden;display:block}
+/* il QR sta su un biglietto: nome sopra lo strappo, codice sotto */
+.pass{--y:64px;width:min(80vw,310px,calc(52vh + 20px));background:#fff;color:var(--inchiostro);border-radius:20px;overflow:hidden}
+.pass h1{height:64px;margin:0 14px;padding:0;border-bottom:3px dashed #ccd3e6;display:flex;align-items:center;justify-content:center;gap:9px;font-size:26px;white-space:nowrap}
+.pass h1 b{min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.pass .qr{display:block;width:100%;aspect-ratio:1}
 .ticket p{max-width:19em}
 .link{padding:10px;text-decoration:underline;text-underline-offset:3px}
 
 .who{flex:none;display:flex;align-items:center;gap:7px;height:30px;padding-right:7px;font-size:19px}
 .who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who .info{margin-left:auto}
 .top{display:flex;align-items:center;gap:10px;min-height:84px;overflow:hidden}
-.past{display:flex;gap:6px;flex:1;min-width:0}
-.past span{flex:0 1 46px;aspect-ratio:1;border-radius:50%;background:var(--panno-scuro);display:grid;place-items:center;font-weight:800;font-size:20px}
 .top h2{flex:1}
 .top p{opacity:.9}
-.prizes{display:flex;gap:2px;border-radius:12px;overflow:hidden}
-.prizes div{flex:1 1 0;min-width:0;padding:6px 2px 7px;text-align:center;background:var(--panno-scuro);font-size:14px;line-height:1.2}
-.prizes b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
-.prizes .now{background:#fff;color:var(--inchiostro)}
-.prizes .done{color:#8fbcad}
-.prizes .done b{text-decoration:line-through}
-
-.cards{display:flex;flex-direction:column;gap:10px;--cell:46px;border-radius:12px}
-/* una o due cartelle riempiono lo spazio; sotto l'altezza minima si scorre */
-.cards .grid>*{--num:min(6.4vw,26px)}
-.cards.few .card{flex:1 0 auto}
-.cards.few .grid>*{--num:clamp(20px,6.5vw,36px);min-height:30px}
-.cards.few{justify-content:safe center}
-.cards.one .card{flex-grow:0;height:min(100%,370px)}
-.cards.few .card header{min-height:30px}
+/* Due cartelle intere sono sempre in vista: ognuna prende meta' dello spazio libero (cqh),
+   e una da sola non diventa piu' grande di cosi'. Dalla terza si scorre, e il suo
+   bordo spunta sotto le prime due (--sotto) per farlo capire. */
+.cards{display:flex;flex-direction:column;gap:10px;justify-content:safe center;border-radius:14px;container-type:size}
+.cards.many{--sotto:15px}
+.cards .card{height:200px;height:clamp(94px,calc(50cqh - 5px - var(--sotto,0px)),235px)}
+.cards .grid>*{min-height:0;--num:min(6.3vw,26px);--num:min(6.3vw,26px,9.6cqh)}
 
 .bar{display:flex;gap:10px}
 .bar .plain{flex:1;padding:8px 14px}
 .bar .auto{flex:1.5;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;white-space:nowrap}
 
-.news{background:#fff;color:var(--inchiostro);border-radius:14px;padding:7px 14px;line-height:1.2;min-height:48px;display:flex;align-items:center;gap:14px}
+.news{background:#fff;color:var(--inchiostro);border-radius:14px;padding:7px 20px;line-height:1.2;min-height:48px;display:flex;align-items:center;gap:14px}
 .news b{font-size:22px}
 .news>div{min-width:0;overflow-wrap:anywhere}
 
-.party{position:fixed;inset:0;z-index:30;background:var(--pallina);color:var(--inchiostro);display:flex;flex-direction:column;justify-content:center;gap:16px;
+.party{position:fixed;inset:0;z-index:30;background:var(--pallina) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='%23fcbd12'%3E%3Cpath transform='translate(14 16) rotate(-12 12 12)' d='M12 1l3.1 7 7.6.7-5.7 5.1 1.7 7.5L12 17.4l-6.7 3.9L7 13.8 1.3 8.7 8.9 8z'/%3E%3Cpath transform='translate(94 88) rotate(14 12 12)' d='M7 1h10l.6 7.5a5.6 5.6 0 0 1-4.6 6V20h3.5v2.5h-9V20H11v-5.5a5.6 5.6 0 0 1-4.6-6z'/%3E%3Cpath transform='translate(88 24)' stroke='%23fcbd12' stroke-width='2.4' stroke-linecap='round' d='M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6M4.6 4.6l4 4M15.4 15.4l4 4M19.4 4.6l-4 4M8.6 15.4l-4 4'/%3E%3Ccircle cx='34' cy='110' r='8'/%3E%3Cpath d='M32 98h4v4h-4z'/%3E%3C/svg%3E");color:var(--inchiostro);display:flex;flex-direction:column;justify-content:center;gap:16px;
   padding:calc(20px + var(--alto)) 16px calc(20px + var(--basso));overflow:auto;text-align:center}
 .party h1{font-size:min(21vw,17vh,120px);line-height:.9;letter-spacing:-.03em;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.3) rotate(-8deg)}}
 .party .sum{font-size:34px;font-weight:800;line-height:1}
-.party .card{--cell:min(46px,6vh);--num:24px;text-align:left;width:100%;max-width:460px;margin:0 auto}
+.party .card{--cell:min(46px,6vh);--num:min(6.3vw,24px);text-align:left;width:100%;max-width:460px;margin:0 auto}
 .party .go{background:var(--inchiostro);color:#fff;box-shadow:none;max-width:460px;margin:0 auto}
 .party canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 
-@media (max-width:359px){.bar{gap:8px}.bar .plain{padding:8px 10px;font-size:15px}.bar .auto{gap:6px}}
+@media (max-width:359px){.cards .card{--g:3px;padding-inline:7px}.bar{gap:8px}.bar .plain{padding:8px 10px;font-size:15px}.bar .auto{gap:6px}}
 @media (max-height:640px){
   #app{gap:8px}
-  .top{min-height:62px}.top .ball{--d:62px}.past span{flex-basis:38px;font-size:17px}.top h2{font-size:21px}
+  .top{min-height:62px}.top .ball{--d:62px}.past .ball{--d:34px}.top h2{font-size:21px}
   .prizes div{padding:3px 2px 4px;font-size:13px}.prizes b{font-size:14px}
-  .cards{gap:8px}.cards.few .card header{min-height:26px;font-size:14px}.cards.few .card header b{font-size:17px}
-  .hello .fan{display:none}.ticket{gap:10px}.ticket h1{font-size:32px}
+  .cards{gap:8px}.cards .card{--hd:24px;padding-bottom:7px;height:clamp(94px,calc(50cqh - 4px - var(--sotto,0px)),235px)}.cards .card header{margin-bottom:5px;font-size:14px}.cards .card header b{font-size:17px}.cards .tags{font-size:13px}
+  .hello .fan{display:none}.ticket{gap:10px}.pass{--y:50px}.pass h1{height:50px;font-size:22px}
+}
+@media (orientation:portrait) and (max-height:520px){
+  #app{gap:6px;padding-top:calc(6px + var(--alto));padding-bottom:calc(6px + var(--basso))}
+  .who{height:26px}.top{min-height:46px}.top .ball{--d:46px}.past .ball{--d:30px}.out-n{padding:4px 10px;font-size:12px}.out-n b{font-size:18px}
+  .bar .plain,.news{min-height:40px;padding-block:4px}
+  .cards{gap:6px}.cards.many{--sotto:8px}
+  .cards .card{--hd:21px;--g:2px;padding-bottom:5px;height:clamp(94px,calc(50cqh - 3px - var(--sotto,0px)),235px)}
+  .cards .card header{margin-bottom:4px;font-size:13px}.cards .card header b{font-size:15px}.cards .tags{font-size:12px}.cards .tags span{padding:0 6px}.cards .grid>*{border-radius:5px;--num:min(6.3vw,20px)}
 }
 @media (orientation:landscape) and (max-height:520px){
   #app{max-width:none;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
   .hello{width:100%;max-width:520px;margin:auto}
   .ticket{display:grid;grid-template:1fr auto auto 1fr/auto 1fr;gap:6px 28px;text-align:left;justify-items:start}
-  .ticket .qr{grid-area:1/1/-1/2;width:min(80vh,300px)}.ticket h1{align-self:end}
+  .pass{grid-area:1/1/-1/2;width:min(calc(92vh - 60px),300px)}
   #app.play{display:grid;grid-template:auto auto auto 1fr auto/190px minmax(0,1fr);gap:8px 12px}
   .play>*{grid-column:1}
   .play>.cards{grid-area:1/2/-1/3}
-  .play .cards.one .card{height:100%}
-  .play .cards.few .grid>*{--num:min(4.6vw,38px)}
-  .play .cards.two{flex-direction:row}.play .cards.two .card{flex:1 1 0;min-width:0}
-  .play .cards.two .grid>*{--num:min(2.6vw,28px)}
   .play .top{min-height:0;gap:8px}.play .top .ball{--d:50px}.play .past{visibility:hidden}
-  .play .prizes{flex-direction:column}.play .prizes div{flex:none;display:flex;justify-content:space-between;padding:2px 10px}
+  .play .prizes{flex-direction:column;gap:3px}.play .prizes div{flex:none;display:flex;justify-content:space-between;padding:2px 10px}
   .play>:last-child{grid-row:5}
   .play .bar{flex-direction:column;gap:6px}.play .bar .plain{flex:none;min-height:36px;padding:4px 12px}
   .play .news{display:block}
